@@ -8,7 +8,10 @@
     options:
       behavior: each
       for: 00:00:00
-  conditions: []
+  conditions:
+  - condition: numeric_state
+    entity_id: input_number.battery_percent
+    below: 30
   actions:
   - action: light.turn_off
     metadata: {}
@@ -16,8 +19,30 @@
       device_id: d6f0254438d165b8c2cccabf4e9482df
     data: {}
   mode: single
-- id: '1794560395895'
-  alias: turn off 30
+- id: '1795590867876'
+  alias: Grid back, restore load
+  description: ''
+  triggers:
+  - trigger: switch.turned_on
+    target:
+      entity_id: input_boolean.power_grid
+    options:
+      behavior: each
+      for: 00:00:00
+  conditions:
+  - condition: numeric_state
+    entity_id: input_number.battery_percent
+    above: 30
+  actions:
+  - action: light.turn_on
+    metadata: {}
+    target:
+      device_id: d6f0254438d165b8c2cccabf4e9482df
+    data:
+      brightness_pct: 65
+  mode: single
+- id: '1798297941504'
+  alias: Low Battery, Shed Load
   description: ''
   triggers:
   - trigger: numeric_state
@@ -29,6 +54,27 @@
   - action: light.turn_off
     metadata: {}
     target:
-      device_id: 5e631350a82a246972b0c8298105d9e7
+      entity_id: light.living_room_rgbww_lights
     data: {}
+  mode: single
+- id: '1798298131731'
+  alias: Battery Recovered, Load Restored
+  description: ''
+  triggers:
+  - trigger: numeric_state
+    entity_id:
+    - input_number.battery_percent
+    above: 40
+  conditions: []
+  actions:
+  - action: light.turn_on
+    metadata: {}
+    target:
+      entity_id: light.living_room_rgbww_lights
+    data:
+      rgb_color:
+      - 87
+      - 227
+      - 137
+      brightness_pct: 93
   mode: single
